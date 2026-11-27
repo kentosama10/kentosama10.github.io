@@ -1,284 +1,394 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>kent@it: ~ - PuTTY</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c0c0c'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='16' fill='%235fd75f'%3E%3E_%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#0c0c0c;
-    --panel:#161718;
-    --border:#2c2e2f;
-    --text:#e2e2e2;
-    --dim:#767c80;
-    --green:#5fd75f;
-    --cyan:#57c7d6;
-    --yellow:#e5c17a;
-    --red:#e06c75;
-    --blue:#61afef;
-    --font:'JetBrains Mono', monospace;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  @media (prefers-reduced-motion: reduce){
-    html{scroll-behavior:auto;}
-    *{animation-duration:0.01ms !important;}
-  }
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:var(--font);
-    font-size:14px;
-    line-height:1.7;
-  }
-  a{color:inherit;}
-  ::selection{background:var(--green);color:#0c0c0c;}
-  a:focus-visible, button:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Professional portfolio of an IT professional focused on infrastructure, systems administration, security, and business-focused software solutions.">
+  <meta name="theme-color" content="#0b0e11">
+  <title>Kent Sumbilon</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0e11;
+      --surface: #11171c;
+      --surface-raised: #151d23;
+      --line: #26323a;
+      --text: #edf2f4;
+      --muted: #9aa8b1;
+      --accent: #8ee3b0;
+      --accent-dark: #183b2b;
+      --blue: #8bc8e8;
+      --mono: "DM Mono", monospace;
+      --sans: "Manrope", sans-serif;
+      --max: 1100px;
+    }
 
-  .scanlines{
-    position:fixed;inset:0;z-index:5;pointer-events:none;
-    background:repeating-linear-gradient(rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 3px);
-  }
-
-  /* ---------- WINDOW CHROME ---------- */
-  .titlebar{
-    position:sticky;top:0;z-index:20;
-    background:var(--panel);
-    border-bottom:1px solid var(--border);
-    display:flex;align-items:center;justify-content:space-between;
-    padding:8px 14px;
-    font-size:12.5px;
-  }
-  .titlebar-left{display:flex;align-items:center;gap:8px;color:#c8c8c8;}
-  .titlebar-icon{color:var(--green);}
-  .win-controls{display:flex;gap:6px;}
-  .win-btn{
-    width:22px;height:20px;
-    border:1px solid var(--border);
-    background:#1e1f20;
-    color:var(--dim);
-    display:flex;align-items:center;justify-content:center;
-    font-size:11px;
-    cursor:default;
-  }
-  .win-btn.close:hover{background:var(--red);color:#0c0c0c;}
-  .win-btn.min:hover, .win-btn.max:hover{background:#333;color:var(--text);}
-
-  .helpbar{
-    background:var(--bg);
-    border-bottom:1px solid var(--border);
-    padding:10px 0;
-  }
-  .helpbar .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;font-size:13px;}
-  .helpbar a{color:var(--cyan);text-decoration:none;border-bottom:1px dashed transparent;}
-  .helpbar a:hover{border-color:var(--cyan);}
-
-  .wrap{max-width:840px;margin:0 auto;padding:0 24px;}
-
-  /* ---------- TERMINAL BODY ---------- */
-  .terminal{padding:28px 0 80px;}
-  .motd{color:var(--dim);white-space:pre-wrap;font-size:13px;margin-bottom:26px;}
-  .motd .accent{color:var(--green);}
-  .motd .link{color:var(--blue);}
-
-  .prompt-line{margin-top:26px;margin-bottom:6px;}
-  .prompt{color:var(--green);font-weight:700;}
-  .prompt .host{color:var(--green);}
-  .prompt .path{color:var(--blue);}
-  .cmd{color:var(--text);}
-
-  .output{color:var(--text);white-space:pre-wrap;font-size:13.5px;}
-  .output p{margin-bottom:10px;max-width:640px;}
-  .output .dim{color:var(--dim);}
-  .output .green{color:var(--green);}
-  .output .cyan{color:var(--cyan);}
-  .output .yellow{color:var(--yellow);}
-
-  .ls-line{display:block;}
-  .ls-line .perm{color:var(--dim);}
-  .ls-line .name{color:var(--cyan);}
-  .ls-line .comment{color:var(--dim);}
-
-  .log-line{display:block;margin-bottom:10px;}
-  .log-line .ts{color:var(--dim);}
-  .log-line .level{color:var(--green);font-weight:700;}
-  .log-line .body{color:var(--text);display:block;margin-left:2px;}
-
-  .readme{margin-bottom:18px;}
-  .readme .h{color:var(--yellow);font-weight:700;}
-  .readme .stack{color:var(--dim);}
-
-  .kv-line{display:flex;gap:10px;}
-  .kv-line .k{color:var(--dim);width:80px;flex-shrink:0;}
-  .kv-line .v{color:var(--text);}
-
-  .mail-link{color:var(--cyan);text-decoration:underline;text-decoration-style:dashed;}
-  .mail-link:hover{color:var(--green);}
-
-  .cursor{
-    display:inline-block;width:8px;height:16px;
-    background:var(--green);
-    animation:blink 1s steps(1) infinite;
-    vertical-align:middle;
-    margin-left:4px;
-  }
-  @keyframes blink{50%{opacity:0;}}
-  @media (prefers-reduced-motion: reduce){.cursor{animation:none;opacity:1;}}
-
-  .reveal{opacity:0;transform:translateY(10px);transition:opacity .45s ease, transform .45s ease;}
-  .reveal.in-view{opacity:1;transform:translateY(0);}
-  @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none;}}
-
-  @media (max-width:600px){
-    .kv-line .k{width:64px;}
-    .titlebar-left span.full{display:none;}
-  }
-</style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 82% 0%, rgba(75, 130, 105, .12), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.7;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+    .container { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
+    .mono { font-family: var(--mono); }
+    .eyebrow {
+      color: var(--accent);
+      font: 500 .78rem var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(38, 50, 58, .85);
+      background: rgba(11, 14, 17, .88);
+      backdrop-filter: blur(16px);
+    }
+    .nav {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -.04em; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border: 1px solid rgba(142, 227, 176, .55);
+      border-radius: 9px; color: var(--accent); font: 500 .9rem var(--mono);
+    }
+    .nav-links { display: flex; gap: 26px; align-items: center; color: var(--muted); font-size: .86rem; }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta {
+      border: 1px solid var(--line); border-radius: 7px; padding: 9px 14px;
+      color: var(--accent); font: 500 .78rem var(--mono);
+    }
+    .hero { padding: 112px 0 92px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(250px, .75fr); gap: 70px; align-items: center; }
+    .hero h1 {
+      max-width: 780px; margin: 18px 0 22px;
+      font-size: clamp(2.8rem, 7vw, 5.7rem); line-height: 1.04;
+      letter-spacing: -.075em; font-weight: 800;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero-copy { max-width: 660px; color: var(--muted); font-size: 1.08rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 0 18px; border-radius: 7px;
+      font-size: .88rem; font-weight: 700; transition: .2s ease;
+    }
+    .button-primary { color: #0b1710; background: var(--accent); }
+    .button-primary:hover { transform: translateY(-2px); background: #a9f0c5; }
+    .button-secondary { border: 1px solid var(--line); color: var(--text); }
+    .button-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .terminal-card {
+      padding: 22px; border: 1px solid var(--line); border-radius: 12px;
+      background: linear-gradient(145deg, rgba(21, 29, 35, .96), rgba(13, 18, 22, .96));
+      box-shadow: 0 24px 80px rgba(0,0,0,.22);
+    }
+    .terminal-head { display: flex; align-items: center; gap: 7px; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #53616a; }
+    .terminal-head span:last-child { margin-left: auto; color: var(--muted); font: .7rem var(--mono); }
+    .terminal-body { padding-top: 17px; font: .78rem/2 var(--mono); color: var(--muted); }
+    .terminal-body .prompt { color: var(--accent); }
+    .terminal-body .value { color: var(--text); }
+    .status { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--accent); font: .72rem var(--mono); }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    section { padding: 82px 0; border-top: 1px solid rgba(38, 50, 58, .7); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 34px; }
+    h2 { margin: 8px 0 0; font-size: clamp(1.9rem, 4vw, 3rem); letter-spacing: -.06em; line-height: 1.15; }
+    .section-intro { max-width: 490px; margin: 0; color: var(--muted); font-size: .94rem; }
+    .about-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; }
+    .about-copy { color: var(--muted); font-size: 1rem; }
+    .about-copy p:first-child { margin-top: 0; color: var(--text); font-size: 1.16rem; }
+    .principles { display: grid; gap: 12px; }
+    .principle { padding: 17px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+    .principle strong { display: block; font-size: .92rem; }
+    .principle span { color: var(--muted); font-size: .82rem; }
+    .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .skill-card, .project-card {
+      border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+      transition: border-color .2s ease, transform .2s ease;
+    }
+    .skill-card { padding: 22px; }
+    .skill-card:hover, .project-card:hover { border-color: rgba(142, 227, 176, .55); transform: translateY(-3px); }
+    .skill-icon { color: var(--accent); font: 1.05rem var(--mono); }
+    .skill-card h3 { margin: 13px 0 7px; font-size: 1rem; }
+    .skill-card p { margin: 0; color: var(--muted); font-size: .83rem; }
+    .experience-list { border-left: 1px solid var(--line); margin-left: 8px; }
+    .experience-item { position: relative; padding: 0 0 34px 30px; }
+    .experience-item:last-child { padding-bottom: 0; }
+    .experience-item::before {
+      content: ""; position: absolute; left: -5px; top: 9px;
+      width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 0 5px var(--bg);
+    }
+    .experience-meta { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font: .74rem var(--mono); }
+    .experience-item h3 { margin: 8px 0 4px; font-size: 1.12rem; }
+    .experience-item .org { color: var(--accent); font-size: .88rem; }
+    .experience-item p { max-width: 760px; margin: 10px 0 0; color: var(--muted); font-size: .9rem; }
+    .project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .project-card { padding: 25px; }
+    .project-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; color: var(--accent); font: .72rem var(--mono); }
+    .project-card h3 { margin: 18px 0 9px; font-size: 1.2rem; letter-spacing: -.03em; }
+    .project-card p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
+    .tag { padding: 5px 9px; border: 1px solid var(--line); border-radius: 5px; color: #b7c4cb; font: .68rem var(--mono); }
+    .contact-panel {
+      display: flex; align-items: center; justify-content: space-between; gap: 30px;
+      padding: 36px; border: 1px solid rgba(142, 227, 176, .3); border-radius: 12px;
+      background: linear-gradient(120deg, rgba(24, 59, 43, .38), rgba(17, 23, 28, .9));
+    }
+    .contact-panel h2 { max-width: 580px; }
+    .contact-panel p { color: var(--muted); margin-bottom: 0; }
+    footer { padding: 25px 0 35px; color: var(--muted); font: .72rem var(--mono); }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; }
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .55s ease, transform .55s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+    @media (max-width: 800px) {
+      .hero { padding: 82px 0 65px; }
+      .hero-grid, .about-grid { grid-template-columns: 1fr; gap: 34px; }
+      .terminal-card { max-width: 520px; }
+      .skills-grid { grid-template-columns: repeat(2, 1fr); }
+      .section-head { display: block; }
+      .section-intro { margin-top: 14px; }
+      .contact-panel { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 560px) {
+      .container { width: min(100% - 32px, var(--max)); }
+      .nav { min-height: 64px; }
+      .nav-links { gap: 13px; font-size: .74rem; }
+      .nav-links a:nth-child(2), .nav-links a:nth-child(3) { display: none; }
+      .nav-cta { padding: 7px 10px; }
+      .hero h1 { font-size: clamp(2.65rem, 14vw, 4rem); }
+      section { padding: 62px 0; }
+      .skills-grid, .project-grid { grid-template-columns: 1fr; }
+      .contact-panel { padding: 25px; }
+      .footer-inner { flex-direction: column; }
+    }
+  </style>
 </head>
 <body>
-  <div class="scanlines"></div>
-
-  <div class="titlebar">
-    <div class="titlebar-left">
-      <span class="titlebar-icon">&gt;_</span>
-      <span class="full">kent@it: ~ - PuTTY</span>
-    </div>
-    <div class="win-controls">
-      <div class="win-btn min">_</div>
-      <div class="win-btn max">▢</div>
-      <div class="win-btn close">×</div>
-    </div>
-  </div>
-
-  <div class="helpbar">
-    <div class="wrap">
-      <span class="dim" style="color:var(--dim);">kent@it:~$ help</span>
-      <span class="dim" style="color:var(--dim);">available:</span>
-      <a href="#about">about</a>
-      <a href="#skills">skills</a>
-      <a href="#experience">experience</a>
-      <a href="#projects">projects</a>
-      <a href="#contact">contact</a>
-    </div>
-  </div>
-
-  <main class="terminal">
-    <div class="wrap">
-
-      <pre class="motd">kent@it.local's password: 
-Welcome to Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-45-generic x86_64)
-
- * Documentation:  <span class="link">https://help.ubuntu.com</span>
- * Support:        <span class="link">https://ubuntu.com/pro</span>
-
-  System load:   0.08                Users logged in:  1
-  Usage of /:    41.2% of 128GB      IPv4 address:     10.0.4.12
-  Memory usage:  22%                 Status:            <span class="accent">all systems normal</span>
-
-Last login: Thu Aug  6 21:47:03 2026 from 10.0.4.7</pre>
-
-      <div class="prompt-line">
-        <span class="prompt"><span class="host">kent@it</span>:<span class="path">~</span>$</span> <span class="cmd">whoami</span>
+  <header class="topbar">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="Kent Sumbilon home">
+        <span class="brand-mark">KS</span><span>Kent Sumbilon</span>
+      </a>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#expertise">Expertise</a>
+        <a href="#work">Work</a>
+        <a href="#contact" class="nav-cta">Let's connect</a>
       </div>
-      <div class="output">kent sumbilon, it specialist</div>
+    </nav>
+  </header>
 
-      <div class="prompt-line">
-        <span class="prompt"><span class="host">kent@it</span>:<span class="path">~</span>$</span> <span class="cmd">neofetch --minimal</span>
-      </div>
-      <div class="output">
-        <div class="kv-line"><span class="k">os</span><span class="v">Ubuntu 24.04 LTS</span></div>
-        <div class="kv-line"><span class="k">host</span><span class="v">Rajah Travel Corporation</span></div>
-        <div class="kv-line"><span class="k">uptime</span><span class="v">since Nov 2023</span></div>
-        <div class="kv-line"><span class="k">shell</span><span class="v">bash 5.2</span></div>
-        <div class="kv-line"><span class="k">location</span><span class="v">Manila, PH</span></div>
-      </div>
-
-      <div class="prompt-line reveal" id="about">
-        <span class="prompt"><span class="host">kent@it</span>:<span class="path">~</span>$</span> <span class="cmd">cat about.txt</span>
-      </div>
-      <div class="output reveal">
-        <p>I manage enterprise IT infrastructure end to end, from hardware and networks to endpoint security, keeping business-critical systems online. I also build internal tools, like a meeting room booking app that cut wait times org-wide.</p>
-        <p>Currently pursuing a <span class="green">Master of Science in Information Technology</span> at PUP Manila, on top of a BS in IT from St. Vincent's College. Mastering IT Complexities.</p>
-      </div>
-
-      <div class="prompt-line reveal" id="skills">
-        <span class="prompt"><span class="host">kent@it</span>:<span class="path">~</span>$</span> <span class="cmd">ls -la skills/</span>
-      </div>
-      <div class="output reveal">
-        <span class="ls-line"><span class="perm">-rwxr-xr-x</span>  1 kent it  4.0K  <span class="name">system-administration</span>       <span class="comment"># windows support, endpoint maintenance, linux (ubuntu) admin</span></span>
-        <span class="ls-line"><span class="perm">-rwxr-xr-x</span>  1 kent it  4.0K  <span class="name">networking-and-security</span>     <span class="comment"># tcp/ip, lan/wan setup, troubleshooting, security practices</span></span>
-        <span class="ls-line"><span class="perm">-rwxr-xr-x</span>  1 kent it  4.0K  <span class="name">web-development</span>              <span class="comment"># php (laravel/mvc), mysql/mariadb, javascript, rest apis</span></span>
-        <span class="ls-line"><span class="perm">-rwxr-xr-x</span>  1 kent it  4.0K  <span class="name">tier-1-2-support</span>             <span class="comment"># incident troubleshooting, user support, sla compliance</span></span>
-      </div>
-
-      <div class="prompt-line reveal" id="experience">
-        <span class="prompt"><span class="host">kent@it</span>:<span class="path">~</span>$</span> <span class="cmd">tail -n 3 experience.log</span>
-      </div>
-      <div class="output reveal">
-        <span class="log-line"><span class="ts">[2023-11-01]</span> <span class="level">INFO</span>  it-specialist@it-corporation started, status=active<span class="body dim">  manages infrastructure and endpoint security, built meeting room booking and queue management apps, handles backups and tier 1-2 support against sla targets</span></span>
-        <span class="log-line"><span class="ts">[2026-07-01]</span> <span class="level">INFO</span>  ms-information-technology@pup-manila started, status=in_progress</span>
-        <span class="log-line"><span class="ts">[2023-01-01]</span> <span class="level">INFO</span>  bs-information-technology@st-vincents-college completed, status=done</span>
-      </div>
-
-      <div class="prompt-line reveal" id="projects">
-        <span class="prompt"><span class="host">kent@it</span>:<span class="path">~</span>$</span> <span class="cmd">cat projects/*/README.md</span>
-      </div>
-      <div class="output reveal">
-        <div class="readme">
-          <div class="h"># meeting-room-booking-system</div>
-          <p>internal web app for scheduling meeting rooms across the organization, cutting conflicts and wait times.</p>
-          <div class="stack">stack: php, laravel, mysql</div>
+  <main>
+    <section class="hero" id="home" style="border-top:0">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">IT Professional · Infrastructure · Solutions</div>
+          <h1>Building reliable technology. <span>Solving real problems.</span></h1>
+          <p class="hero-copy">
+            I help keep business technology dependable, secure, and useful—from managing IT infrastructure
+            and supporting daily operations to building applications that simplify the way people work.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#work">Explore my work</a>
+            <a class="button button-secondary" href="mailto:kntsmbln1@gmail.com">Get in touch</a>
+          </div>
         </div>
-        <div class="readme">
-          <div class="h"># queue-management-system</div>
-          <p>web app built to streamline customer queuing, reducing wait times and improving staff visibility.</p>
-          <div class="stack">stack: php, javascript, mysql</div>
+        <aside class="terminal-card" aria-label="Professional profile summary">
+          <div class="terminal-head"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>profile.summary</span></div>
+          <div class="terminal-body">
+            <div><span class="prompt">$</span> whoami</div>
+            <div class="value">IT Professional</div>
+            <br>
+            <div><span class="prompt">$</span> focus --areas</div>
+            <div class="value">Infrastructure &amp; Systems</div>
+            <div class="value">Security &amp; IT Operations</div>
+            <div class="value">Business Applications</div>
+            <br>
+            <div><span class="prompt">$</span> mission</div>
+            <div class="value">Make technology work better.</div>
+          </div>
+          <div class="status">Focused on dependable solutions</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">01 / About</div><h2>Technology with a purpose.</h2></div>
+          <p class="section-intro">A practical, business-minded approach to building and maintaining technology.</p>
+        </div>
+        <div class="about-grid reveal">
+          <div class="about-copy">
+            <p>I’m an IT professional working across infrastructure, systems administration, technical support, and application development.</p>
+            <p>My work brings together the operational side of IT—keeping systems available, users supported, and environments protected—with the development of tools that address everyday business needs.</p>
+            <p>I value clear problem-solving, thoughtful implementation, documentation, and solutions that are maintainable beyond their initial deployment.</p>
+          </div>
+          <div class="principles">
+            <div class="principle"><strong>Reliability first</strong><span>Build and maintain systems people can depend on.</span></div>
+            <div class="principle"><strong>Security by practice</strong><span>Apply sensible safeguards across devices, systems, and workflows.</span></div>
+            <div class="principle"><strong>Improve how work gets done</strong><span>Use automation and software to reduce friction in daily operations.</span></div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="prompt-line reveal" id="contact">
-        <span class="prompt"><span class="host">kent@it</span>:<span class="path">~</span>$</span> <span class="cmd">cat contact.txt</span>
+    <section id="expertise">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">02 / Expertise</div><h2>Technical capabilities.</h2></div>
+          <p class="section-intro">A cross-functional foundation spanning infrastructure, security, support, and software.</p>
+        </div>
+        <div class="skills-grid">
+          <article class="skill-card reveal"><div class="skill-icon">01 //</div><h3>Infrastructure &amp; Systems</h3><p>Windows environments, Linux administration, server operations, system maintenance, and backup practices.</p></article>
+          <article class="skill-card reveal"><div class="skill-icon">02 //</div><h3>Networking</h3><p>TCP/IP fundamentals, LAN/WAN, VPN connectivity, network troubleshooting, and connectivity support.</p></article>
+          <article class="skill-card reveal"><div class="skill-icon">03 //</div><h3>Security &amp; Continuity</h3><p>Endpoint protection, security monitoring, access practices, backup, and recovery planning.</p></article>
+          <article class="skill-card reveal"><div class="skill-icon">04 //</div><h3>Application Development</h3><p>PHP, Laravel, JavaScript, MVC application patterns, and REST API fundamentals.</p></article>
+          <article class="skill-card reveal"><div class="skill-icon">05 //</div><h3>Data &amp; Databases</h3><p>MySQL, MariaDB, relational data management, and application data workflows.</p></article>
+          <article class="skill-card reveal"><div class="skill-icon">06 //</div><h3>IT Operations &amp; Support</h3><p>Technical support, incident troubleshooting, endpoint maintenance, and IT asset processes.</p></article>
+        </div>
       </div>
-      <div class="output reveal">
-        <div class="kv-line"><span class="k">email</span><span class="v"><a href="mailto:kntsmbln1@gmail.com" class="mail-link">kntsmbln1@gmail.com</a></span></div>
-        <div class="kv-line"><span class="k">phone</span><span class="v">0966 568 0578</span></div>
-        <div class="kv-line"><span class="k">location</span><span class="v">Manila, PH</span></div>
-        <div class="kv-line"><span class="k">status</span><span class="v green">employed, open to opportunities</span></div>
-      </div>
+    </section>
 
-      <div class="prompt-line reveal">
-        <span class="prompt"><span class="host">kent@it</span>:<span class="path">~</span>$</span> <span class="cmd"><a href="mailto:kntsmbln1@gmail.com" style="color:var(--cyan);">mail -s "let's talk" kntsmbln1@gmail.com</a></span>
+    <section id="experience">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">03 / Experience</div><h2>Professional journey.</h2></div>
+          <p class="section-intro">Experience grounded in day-to-day IT operations and practical technology delivery.</p>
+        </div>
+        <div class="experience-list reveal">
+          <article class="experience-item">
+            <div class="experience-meta"><span> NOV 2023 — PRESENT </span><span>·</span><span>MAKATI CITY, PHILIPPINES</span></div>
+            <h3>IT Specialist</h3>
+            <div class="org">Rajah Travel Corporation · IT Department</div>
+            <p>Support enterprise IT infrastructure and business systems, administer endpoint security, troubleshoot hardware, software, and network issues, and contribute to backup and recovery practices. Develop and maintain internal applications that support operational workflows, including meeting room booking and queue management solutions.</p>
+          </article>
+        </div>
       </div>
+    </section>
 
-      <div class="prompt-line">
-        <span class="prompt"><span class="host">kent@it</span>:<span class="path">~</span>$</span><span class="cursor"></span>
+    <section id="work">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">04 / Selected Work</div><h2>Solutions in practice.</h2></div>
+          <p class="section-intro">A selection of internal systems and operational improvements. Project details can be expanded as case studies become available.</p>
+        </div>
+        <div class="project-grid">
+          <article class="project-card reveal">
+            <div class="project-top"><span>PROJECT / 01</span><span>INTERNAL SYSTEM</span></div>
+            <h3>Meeting Room Booking System</h3>
+            <p>A centralized booking application designed to make room scheduling more organized, improve resource visibility, and help prevent booking conflicts.</p>
+            <div class="tags"><span class="tag">PHP</span><span class="tag">Laravel</span><span class="tag">MySQL</span></div>
+          </article>
+          <article class="project-card reveal">
+            <div class="project-top"><span>PROJECT / 02</span><span>OPERATIONS</span></div>
+            <h3>Queue Management System</h3>
+            <p>A digital queue solution created to structure customer flow, support service coordination, and give staff better visibility into queue activity.</p>
+            <div class="tags"><span class="tag">PHP</span><span class="tag">JavaScript</span><span class="tag">MySQL</span></div>
+          </article>
+          <article class="project-card reveal">
+            <div class="project-top"><span>PROJECT / 03</span><span>IT MANAGEMENT</span></div>
+            <h3>IT Asset Management</h3>
+            <p>An inventory management initiative focused on improving equipment visibility, asset accountability, and the consistency of IT asset records.</p>
+            <div class="tags"><span class="tag">Asset Lifecycle</span><span class="tag">Inventory</span><span class="tag">QR Workflows</span></div>
+          </article>
+          <article class="project-card reveal">
+            <div class="project-top"><span>PROJECT / 04</span><span>PROCESS IMPROVEMENT</span></div>
+            <h3>Workflow Automation</h3>
+            <p>Practical automation and internal tools that reduce repetitive work, standardize processes, and make operational information easier to manage.</p>
+            <div class="tags"><span class="tag">Process Design</span><span class="tag">Web Applications</span><span class="tag">Automation</span></div>
+          </article>
+        </div>
       </div>
+    </section>
 
-    </div>
+    <section id="education">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">05 / Education</div><h2>Continuous learning.</h2></div>
+          <p class="section-intro">Building on formal IT education through graduate study and hands-on practice.</p>
+        </div>
+        <div class="experience-list reveal">
+          <article class="experience-item">
+            <div class="experience-meta"><span>IN PROGRESS</span></div>
+            <h3>Master of Science in Information Technology</h3>
+            <div class="org">Polytechnic University of the Philippines</div>
+          </article>
+          <article class="experience-item">
+            <div class="experience-meta"><span>COMPLETED</span></div>
+            <h3>Bachelor of Science in Information Technology</h3>
+            <div class="org">St. Vincent's College Incorporated</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <div class="contact-panel reveal">
+          <div>
+            <div class="eyebrow">06 / Contact</div>
+            <h2>Have a technology challenge to solve?</h2>
+            <p>Let’s connect and explore how thoughtful IT solutions can support your goals.</p>
+          </div>
+          <a class="button button-primary" href="mailto:kntsmbln1@gmail.com">Start a conversation</a>
+        </div>
+      </div>
+    </section>
   </main>
 
-<script>
-  (function(){
-    const items = document.querySelectorAll('.reveal');
-    if(!('IntersectionObserver' in window)){
-      items.forEach(el => el.classList.add('in-view'));
-      return;
-    }
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if(entry.isIntersecting){
-          entry.target.classList.add('in-view');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-    items.forEach(el => io.observe(el));
-  })();
-</script>
+  <footer>
+    <div class="container footer-inner">
+      <span>© <span id="year"></span> Kent Sumbilon</span>
+      <span>IT Infrastructure · Systems · Solutions</span>
+    </div>
+  </footer>
 
+  <script>
+    // Progressive enhancement: reveal sections as they enter the viewport.
+    // Content remains visible if IntersectionObserver is unavailable.
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const revealItems = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries, currentObserver) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            currentObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      revealItems.forEach((item) => observer.observe(item));
+    } else {
+      revealItems.forEach((item) => item.classList.add("visible"));
+    }
+  </script>
 </body>
 </html>
